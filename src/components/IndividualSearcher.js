@@ -203,7 +203,6 @@ function IndividualSearcher({
       'individual.nib',
       'individual.dob',
       'individual.jsonExt.district',
-      'individual.jsonExt.subDistrict',
     ];
 
     // headers.push(...Array.from({ length: LOC_LEVELS }, (_, i) => `location.locationType.${i}`));
@@ -220,12 +219,11 @@ function IndividualSearcher({
   const itemFormatters = () => {
     const formatters = [
       (individual) => `${individual.firstName ?? ''} ${individual.lastName ?? ''}`.trim(),
-      (individual) => individual.vulgo,
-      (individual) => individual.numDocId,
+      (individual) => individual.vulgo ?? EMPTY_STRING,
+      (individual) => individual.numDocId ?? EMPTY_STRING,
       (individual) => individual.nib,
       (individual) => (individual.dob ? formatDateFromISO(modulesManager, intl, individual.dob) : EMPTY_STRING),
       (individual) => individual.distrito,
-      (individual) => individual.subdistrito,
     ];
 
     // const locations = Array.from({ length: LOC_LEVELS }, (_, i) => (group) => (
@@ -278,7 +276,6 @@ function IndividualSearcher({
     ['numDocId', true],
     ['dob', true],
     ['distrito', true],
-    ['subdistrito', true],
   ];
 
   const isRowDisabled = (_, individual) => deletedIndividualUuids.includes(individual.id)

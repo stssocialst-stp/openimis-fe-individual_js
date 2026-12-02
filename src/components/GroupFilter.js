@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { injectIntl } from 'react-intl';
 import { TextInput, formatMessage } from '@stssocialst-stp/fe-core';
 import { Grid, FormControlLabel, Checkbox } from '@material-ui/core';
@@ -8,9 +8,9 @@ import { DEFAULT_DEBOUNCE_TIME, EMPTY_STRING } from '../constants';
 import { defaultFilterStyles } from '../util/styles';
 import BeneficiaryStatusPickerPT from "../pickers/BeneficiaryStatusPickerPT";
 import SearchListPicker from "../pickers/SearchListPicker";
-import { useDispatch, useSelector } from "react-redux";
-import { fetchIndividualDistricts, fetchIndividualSubDistricts } from "../actions";
+import { useSelector } from "react-redux";
 import IndividualSexPicker from "../pickers/IndividualSexPicker";
+import { fetchIndividualDistricts } from "../actions";
 
 
 function GroupFilter({
@@ -20,15 +20,8 @@ function GroupFilter({
     (state) => state.individual.fetchingIndividualDistricts
   );
 
-  const isSubDistrictLoading = useSelector(
-    (state) => state.individual.fetchingIndividualSubDistricts
-  );
-
   const uniqueDistricts = useSelector(
     (state) => state.individual.individualDistricts
-  );
-  const uniqueSubDistricts = useSelector(
-    (state) => state.individual.individualSubDistricts
   );
 
   const debouncedOnChangeFilters = _debounce(onChangeFilters, DEFAULT_DEBOUNCE_TIME);
@@ -125,27 +118,6 @@ function GroupFilter({
             label: option?.node?.district,
             value: option?.node?.district,
           }))?.find((option) => option?.value === filterValue("district"))}
-        />
-      </Grid>
-      <Grid item xs={2} className={classes.item}>
-        <SearchListPicker
-          module="individual"
-          label={formatMessage(intl, "individual", "subDistrict")}
-          options={uniqueSubDistricts?.map((option) => ({
-            label: option?.node?.subDistrict,
-            value: option?.node?.subDistrict,
-          }))}
-          isLoading={isSubDistrictLoading}
-          getOptionLabel={(option) => option.label}
-          handleOnChange={(option) => {
-            onChangeStringFilter("subDistrict")(option?.value || "");
-          }}
-          selectedValue={uniqueSubDistricts?.map((option) => ({
-            label: option?.node?.subDistrict,
-            value: option?.node?.subDistrict,
-          }))?.find((option) => {
-            return option?.value === filterTextFieldValue("subDistrict")
-          })}
         />
       </Grid> */}
       <Grid item xs={2} className={classes.item}>

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { injectIntl } from 'react-intl';
 import { TextInput, PublishedComponent, formatMessage } from '@stssocialst-stp/fe-core';
 import { Grid, FormControlLabel, Checkbox } from '@material-ui/core';
@@ -13,12 +13,12 @@ import {
   IEXACT_LOOKUP
 } from '../constants';
 import { compose, bindActionCreators } from 'redux';
-import { connect, useSelector, useDispatch } from 'react-redux';
+import { connect, useSelector } from 'react-redux';
 import IndividualSexPicker from "../pickers/IndividualSexPicker";
 import BeneficiaryStatusPickerPT from "../pickers/BeneficiaryStatusPickerPT";
 import SearchListPicker from "../pickers/SearchListPicker";
 import { defaultFilterStyles } from '../util/styles';
-import { fetchIndividualDistricts, fetchIndividualSubDistricts } from "../actions";
+import { fetchIndividualDistricts } from "../actions";
 
 function IndividualFilter({
   intl, classes, filters, onChangeFilters,
@@ -63,24 +63,9 @@ function IndividualFilter({
     (state) => state.individual.fetchingIndividualDistricts
   );
 
-  const isSubDistrictLoading = useSelector(
-    (state) => state.individual.fetchingIndividualSubDistricts
-  );
-
   const uniqueDistricts = useSelector(
     (state) => state.individual.individualDistricts
   );
-
-  const uniqueSubDistricts = useSelector(
-    (state) => state.individual.individualSubDistricts
-  );
-
-  // const dispatch = useDispatch();
-
-  // useEffect(() => {
-  //   dispatch(fetchIndividualDistricts());
-  //   dispatch(fetchIndividualSubDistricts());
-  // }, []);
 
   return (
     <Grid container className={classes.form}>
@@ -132,25 +117,6 @@ function IndividualFilter({
           }
         />
       </Grid>
-      <Grid item xs={2} className={classes.item}>
-        <PublishedComponent
-          pubRef="core.YearPicker"
-          module="individual"
-          label="individual.dob"
-          value={filterValue("dob")}
-          min="1900"
-          max={new Date().getFullYear()}
-          onChange={(v) =>
-            onChangeFilters([
-              {
-                id: "dob",
-                value: v,
-                filter: `dob_${YEAR_LOOKUP}: ${v}`,
-              },
-            ])
-          }
-        />
-      </Grid>
       {/* <Grid item xs={2} className={classes.item}>
         <SearchListPicker
           module="individual"
@@ -174,31 +140,25 @@ function IndividualFilter({
           resetKey={Date.now()}
         />
       </Grid> */}
-      {/* <Grid item xs={2} className={classes.item}>
-        <SearchListPicker
+      <Grid item xs={2} className={classes.item}>
+        <PublishedComponent
+          pubRef="core.YearPicker"
           module="individual"
-          label={formatMessage(intl, "individual", "subDistrict")}
-          options={uniqueSubDistricts?.map((option) => ({
-            label: option?.node?.subDistrict,
-            value: option?.node?.subDistrict,
-          }))}
-          isLoading={isSubDistrictLoading}
-          getOptionLabel={(option) => option.label}
-          handleOnChange={(option) => {
-            onChangeStringFilter(
-              "subDistrict",
-              CONTAINS_LOOKUP
-            )(option?.value || "");
-          }}
-          selectedValue={uniqueSubDistricts?.map((option) => ({
-            label: option?.node?.subDistrict,
-            value: option?.node?.subDistrict,
-          }))?.find((option) => {
-            return option?.value === filterTextFieldValue("subDistrict")
-          })}
-          resetKey={Date.now()}
+          label="individual.dob"
+          value={filterValue("dob")}
+          min="1900"
+          max={new Date().getFullYear()}
+          onChange={(v) =>
+            onChangeFilters([
+              {
+                id: "dob",
+                value: v,
+                filter: `dob_${YEAR_LOOKUP}: ${v}`,
+              },
+            ])
+          }
         />
-      </Grid> */}
+      </Grid>
       <Grid item xs={2} className={classes.item}>
         <BeneficiaryStatusPickerPT
           withNull

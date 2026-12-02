@@ -30,6 +30,7 @@ import {
 import {
   DEFAULT_PAGE_SIZE,
   ROWS_PER_PAGE_OPTIONS,
+  EMPTY_STRING,
   RIGHT_GROUP_UPDATE, RIGHT_GROUP_DELETE, INDIVIDUAL_MODULE_NAME, INDIVIDUAL_LABEL,
   INDIVIDUAL_GROUP_MENU_CONTRIBUTION_KEY,
 } from '../constants';
@@ -39,6 +40,24 @@ import {
   LOC_LEVELS,
   locationAtLevel,
 } from '../util/searcher-utils';
+
+const calculateAge = (dob) => {
+  const dateParts = /^(\d{4})-(\d{2})-(\d{2})/.exec(dob ?? '');
+  if (!dateParts) return EMPTY_STRING;
+
+  const [, yearValue, monthValue, dayValue] = dateParts;
+  const year = Number(yearValue);
+  const month = Number(monthValue);
+  const day = Number(dayValue);
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  if (month < 1 || month > 12 || day < 1 || day > daysInMonth) return EMPTY_STRING;
+
+  const today = new Date();
+  const birthdayHasPassed = today.getMonth() + 1 > month
+    || (today.getMonth() + 1 === month && today.getDate() >= day);
+  const age = today.getFullYear() - year - (birthdayHasPassed ? 0 : 1);
+  return age >= 0 ? age : EMPTY_STRING;
+};
 
 function GroupSearcher({
   intl,
@@ -127,10 +146,10 @@ function GroupSearcher({
       'group.head',
       'group.nickname',
       'group.district',
-      'group.subDistrict',
       'group.idNumber',
-      'group.dob',
-      'group.sex'
+      'group.age',
+      'group.sex',
+      'group.pmt',
     ];
 
     // headers.push(...Array.from({ length: LOC_LEVELS }, (_, i) => `location.locationType.${i}`));
@@ -145,26 +164,18 @@ function GroupSearcher({
     const formatters = [
       (group) => group.code,
       (group) => (group?.head?.jsonExt
-        ? `${group?.head?.jsonExt?.nome}`
+        ? group.head.jsonExt.nome ?? EMPTY_STRING
         : formatMessage(intl, 'group', 'noHeadSpecified')),
-      (group) => (group?.head?.jsonExt
-        ? `${group?.head?.jsonExt?.vulgo}`
-        : formatMessage(intl, 'group', 'emptyLabel')),
+      (group) => group?.head?.jsonExt?.vulgo ?? EMPTY_STRING,
       (group) => (group?.head?.jsonExt
         ? `${group?.head?.jsonExt?.distrito}`
         : formatMessage(intl, 'group', 'emptyLabel')),
-      (group) => (group?.head?.jsonExt
-        ? `${group?.head?.jsonExt?.subdistrito}`
-        : formatMessage(intl, 'group', 'emptyLabel')),
-      (group) => (group?.head?.jsonExt
-        ? `${group?.head?.jsonExt?.num_doc_id}`
-        : formatMessage(intl, 'group', 'emptyLabel')),
-      (group) => (group?.head?.dob
-        ? `${group?.head?.dob}`
-        : formatMessage(intl, 'group', 'emptyLabel')),
+      (group) => group?.head?.jsonExt?.num_doc_id ?? EMPTY_STRING,
+      (group) => calculateAge(group?.head?.dob),
       (group) => (group?.head?.jsonExt
         ? `${group?.head?.jsonExt?.sexo}`
         : formatMessage(intl, 'group', 'emptyLabel')),
+      (group) => String(group?.head?.jsonExt?.PMT ?? 'undefined'),
     ];
 
     // const locations = Array.from({ length: LOC_LEVELS }, (_, i) => (group) => (

@@ -29,7 +29,6 @@
     "sex": "Sex",
     "pmt": "PMT",
     "district": "District",
-    "subDistrict": "Sub-District",
     "idFront": "ID Front Image",
     "idBack": "ID Back Image",
     "pfvStatus": "PFV Status",
@@ -50,8 +49,7 @@
       "idNumber": "National ID",
       "sex": "Sex",
       "pmt": "PMT",
-      "district": "District",
-      "subDistrict": "Sub-District"
+      "district": "District"
     },
     "additonalFields": {
         "label": "Additional Fields",
@@ -208,13 +206,13 @@
   },
   "group": {
     "id": "ID",
-    "head": "Head",
+    "head": "Household Head",
     "code": "Household ID",
     "nickname": "Nickname",
     "district": "District",
-    "subDistrict": "Sub-district",
     "sex": "Sex",
-    "dob": "Day of Birth",
+    "age": "Age",
+    "pmt": "PMT",
     "idNumber": "ID",
     "pfvStatus": "PFV Status",
     "vulnerabilityCategory": "Vulnerability Category",
@@ -229,7 +227,6 @@
     "individual.fullname": "Fullname",
     "individual.nickname": "Nickname",
     "individual.district": "District",
-    "individual.subDistrict": "Subdistrict",
     "individual.pfvStatus": "PFV Status",
     "pageTitle": "Household {code}",
     "headPanelTitle": "General information",
@@ -255,7 +252,7 @@
     "pageTitle": "Household {code}",
     "headPanelTitle": "General Information",
     "id": "ID",
-    "head": "Head",
+    "head": "Household Head",
     "primaryRecipient": "Primary Recipient",
     "secondaryRecipient": "Secondary Recipient",
     "location": "Location",
@@ -310,7 +307,7 @@
         "title": "Household Update Tasks"
       }
     },
-    "groupIndividualRolePicker.HEAD":  "HEAD",
+    "groupIndividualRolePicker.HEAD":  "HEAD OF HOUSEHOLD",
     "groupIndividualRolePicker.SPOUSE": "SPOUSE",
     "groupIndividualRolePicker.SON": "SON",
     "groupIndividualRolePicker.DAUGHTER": "DAUGHTER",
@@ -336,7 +333,7 @@
       "individualId": "Individual ID"
     },
     "label": "Household History",
-    "groupIndividualRolePicker.HEAD":  "HEAD",
+    "groupIndividualRolePicker.HEAD":  "HEAD OF HOUSEHOLD",
     "groupIndividualRolePicker.RECIPIENT": "RECIPIENT",
     "groupIndividualRolePicker": "Role"
   },

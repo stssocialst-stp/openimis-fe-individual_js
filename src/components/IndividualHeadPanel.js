@@ -75,7 +75,7 @@ class IndividualHeadPanel extends FormPanel {
               module="individual"
               label="individual.nickname"
               onChange={(v) => this.updateAttribute('nickname', v)}
-              value={individual?.vulgo}
+              value={individual?.vulgo ?? ''}
             />
           </Grid>
           <Grid item xs={2} className={classes.item}>
@@ -83,7 +83,7 @@ class IndividualHeadPanel extends FormPanel {
               module="individual"
               label="individual.idNumber"
               onChange={(v) => this.updateAttribute('idNumber', v)}
-              value={individual?.numDocId}
+              value={individual?.numDocId ?? ''}
             />
           </Grid>
           <Grid item xs={2} className={classes.item}>
@@ -120,14 +120,6 @@ class IndividualHeadPanel extends FormPanel {
               label="individual.district"
               onChange={(v) => this.updateAttribute('district', v)}
               value={individual?.distrito}
-            />
-          </Grid>
-          <Grid item xs={2} className={classes.item}>
-            <TextInput
-              module="individual"
-              label="individual.subDistrict"
-              onChange={(v) => this.updateAttribute('subDistrict', v)}
-              value={individual?.subdistrito}
             />
           </Grid>
           <Grid item xs={2} className={classes.item}>
