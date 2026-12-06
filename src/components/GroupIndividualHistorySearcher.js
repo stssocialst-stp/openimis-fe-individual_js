@@ -85,7 +85,6 @@ function GroupIndividualHistorySearcher({
   return (
     <div>
       <Searcher
-            quickSearch={{ filterKey: "search", placeholder: "Pesquisar por nome, código..." }}
             persistFilters
             searcherKey="individual_group_history"
         module="individual"

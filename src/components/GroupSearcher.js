@@ -267,7 +267,7 @@ function GroupSearcher({
   return (
     <div>
       <Searcher
-            quickSearch={{ filterKey: "search", placeholder: "Pesquisar por código, chefe de agregado..." }}
+            quickSearch={{ filterKey: "code_Icontains", placeholder: "Pesquisar por código, chefe de agregado..." }}
             persistFilters
             searcherKey="individual_groups"
         module="individual"
