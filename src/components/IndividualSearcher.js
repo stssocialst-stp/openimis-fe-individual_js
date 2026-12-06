@@ -335,7 +335,7 @@ function IndividualSearcher({
   return (
     <div>
       <Searcher
-            quickSearch={{ filterKey: "fullname", placeholder: "Pesquisar por nome, apelido, nº identificação..." }}
+            quickSearch={{ filterKey: "fullname", placeholder: "Pesquisar por nome..." }}
             persistFilters
             searcherKey="individual_individuals"
         module="individual"
