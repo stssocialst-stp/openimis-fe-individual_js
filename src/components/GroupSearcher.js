@@ -41,7 +41,8 @@ import {
   locationAtLevel,
 } from '../util/searcher-utils';
 
-const calculateAge = (dob) => {
+const calculateAge = (dob, dobEstimada = false) => {
+  if (!dob || String(dob).startsWith('1900-01-01')) return EMPTY_STRING;
   const dateParts = /^(\d{4})-(\d{2})-(\d{2})/.exec(dob ?? '');
   if (!dateParts) return EMPTY_STRING;
 
@@ -56,7 +57,8 @@ const calculateAge = (dob) => {
   const birthdayHasPassed = today.getMonth() + 1 > month
     || (today.getMonth() + 1 === month && today.getDate() >= day);
   const age = today.getFullYear() - year - (birthdayHasPassed ? 0 : 1);
-  return age >= 0 ? age : EMPTY_STRING;
+  if (age < 0) return EMPTY_STRING;
+  return dobEstimada ? `${age} (declarada)` : age;
 };
 
 function GroupSearcher({
@@ -171,7 +173,7 @@ function GroupSearcher({
         ? `${group?.head?.jsonExt?.distrito}`
         : formatMessage(intl, 'group', 'emptyLabel')),
       (group) => group?.head?.jsonExt?.num_doc_id ?? EMPTY_STRING,
-      (group) => calculateAge(group?.head?.dob),
+      (group) => calculateAge(group?.head?.dob, group?.head?.jsonExt?.csu2026?.dob_estimada === true),
       (group) => (group?.head?.jsonExt
         ? `${group?.head?.jsonExt?.sexo}`
         : formatMessage(intl, 'group', 'emptyLabel')),
@@ -267,6 +269,9 @@ function GroupSearcher({
   return (
     <div>
       <Searcher
+            quickSearch={{ filterKey: "search", placeholder: "Pesquisar por código..." }}
+            persistFilters
+            searcherKey="individual_groups"
         module="individual"
         FilterPane={groupFilter}
         fetch={fetch}

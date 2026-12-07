@@ -335,6 +335,9 @@ function IndividualSearcher({
   return (
     <div>
       <Searcher
+            quickSearch={{ filterKey: "search", placeholder: "Pesquisar por nome..." }}
+            persistFilters
+            searcherKey="individual_individuals"
         module="individual"
         FilterPane={IndividualFilter}
         fetch={fetch}

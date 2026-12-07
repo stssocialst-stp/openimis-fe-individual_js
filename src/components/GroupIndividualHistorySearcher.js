@@ -85,6 +85,8 @@ function GroupIndividualHistorySearcher({
   return (
     <div>
       <Searcher
+            persistFilters
+            searcherKey="individual_group_history"
         module="individual"
         FilterPane={groupIndividualHistoryFilter}
         fetch={fetch}

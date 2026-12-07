@@ -228,13 +228,27 @@ function GroupIndividualSearcher({
           ? formatDateFromISO(modulesManager, intl, groupIndividual.individual.dob)
           : EMPTY_STRING
       ),
-      (groupIndividual) => (rights.includes(RIGHT_GROUP_INDIVIDUAL_UPDATE) && !isRowDeleted(groupIndividual) ? (
-        <GroupIndividualRolePicker
-          withLabel={false}
-          value={groupIndividual.role}
-          onChange={(role) => handleRoleOnChange(groupIndividual, role)}
-        />
-      ) : groupIndividual.role),
+      (groupIndividual) => {
+        const pendingRel = groupIndividual?.individual?.jsonExt?.parentesco_por_validar;
+        const roleEl = rights.includes(RIGHT_GROUP_INDIVIDUAL_UPDATE) && !isRowDeleted(groupIndividual) ? (
+          <GroupIndividualRolePicker
+            withLabel={false}
+            value={groupIndividual.role}
+            onChange={(role) => handleRoleOnChange(groupIndividual, role)}
+          />
+        ) : (
+          groupIndividual.role
+        );
+        if (!pendingRel) return roleEl;
+        return (
+          <div>
+            {roleEl}
+            <div style={{ fontSize: '0.75rem', color: '#b45309', marginTop: 2 }}>
+              {`Parentesco do CSU, em relação a ${pendingRel.em_relacao_a || 'chefe anterior'} - por validar`}
+            </div>
+          </div>
+        );
+      },
       (groupIndividual) => (rights.includes(RIGHT_GROUP_INDIVIDUAL_UPDATE) && !isRowDeleted(groupIndividual) ? (
         <GroupIndividualRecipientTypePicker
           withLabel={false}
