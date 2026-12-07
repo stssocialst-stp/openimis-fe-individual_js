@@ -103,9 +103,15 @@ function GroupPage({
 
   useEffect(() => setEditedGroup(group), [group]);
 
-  const titleParams = (group) => ({
-    id: group?.code,
-  });
+  const titleParams = (group) => {
+    const head = group?.head;
+    const headName = [head?.firstName, head?.lastName].filter(Boolean).join(' ');
+    return {
+      id: group?.code,
+      // translations use {secondaryId}: show the household code plus the head's name
+      secondaryId: [group?.code, headName].filter(Boolean).join(' — '),
+    };
+  };
 
   const isMandatoryFieldsEmpty = () => !editedGroup || !editedGroup.id;
 

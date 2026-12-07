@@ -93,10 +93,20 @@ function IndividualPage({
 
   useEffect(() => setEditedIndividual(individual), [individual]);
 
-  const titleParams = (individual) => ({
-    firstName: individual?.firstName,
-    lastName: individual?.lastName,
-  });
+  const titleParams = (individual) => {
+    let jsonExt = individual?.jsonExt;
+    if (typeof jsonExt === 'string') {
+      try { jsonExt = JSON.parse(jsonExt); } catch (e) { jsonExt = {}; }
+    }
+    const fullname = (jsonExt?.nome
+      || [individual?.firstName, individual?.lastName].filter(Boolean).join(' ')
+      || '').trim();
+    return {
+      firstName: individual?.firstName,
+      lastName: individual?.lastName,
+      fullname,
+    };
+  };
 
   const isMandatoryFieldsEmpty = () => {
     if (editedIndividual === undefined || editedIndividual === null) {

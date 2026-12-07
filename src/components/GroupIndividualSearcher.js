@@ -16,10 +16,11 @@ import {
 import { bindActionCreators } from 'redux';
 import { connect } from 'react-redux';
 import {
-  Button, Dialog, DialogActions, DialogTitle, IconButton, Tooltip, DialogContent,
+  Button, Dialog, DialogActions, DialogTitle, IconButton, Tooltip, DialogContent, Grid, Typography,
 } from '@material-ui/core';
 import EditIcon from '@material-ui/icons/Edit';
 import GroupIcon from '@material-ui/icons/Group';
+import AssignmentIndIcon from '@material-ui/icons/AssignmentInd';
 import DeleteIcon from '@material-ui/icons/Delete';
 import {
   clearGroupIndividualExport,
@@ -77,6 +78,8 @@ function GroupIndividualSearcher({
   const prevSubmittingMutationRef = useRef();
   const [updatedGroupIndividuals, setUpdatedGroupIndividuals] = useState([]);
   const [refetch, setRefetch] = useState(null);
+  // role / recipient type are edited in a dialog, not inline in the table (avoids changing the head by mistake)
+  const [roleEdit, setRoleEdit] = useState(null);
   const [isChangeGroupModalOpen, setIsChangeGroupModalOpen] = useState(false);
 
   function groupIndividualUpdatePageUrl(groupIndividual) {
@@ -138,6 +141,7 @@ function GroupIndividualSearcher({
       'individual.dob',
       'groupIndividual.individual.role',
       'groupIndividual.individual.recipientType',
+      'emptyLabel',
       'emptyLabel',
     ];
     if (rights.includes(RIGHT_GROUP_INDIVIDUAL_UPDATE)) {
@@ -219,6 +223,22 @@ function GroupIndividualSearcher({
     setRefetch(groupToBeChanged?.id);
   };
 
+  const roleLabel = (role) => (role
+    ? formatMessage(intl, 'individual', `groupIndividual.groupIndividualRolePicker.${role}`)
+    : '—');
+  const recipientTypeLabel = (type) => (type
+    ? formatMessage(intl, 'individual', `groupIndividual.groupIndividualRecipientTypePicker.${type}`)
+    : '—');
+
+  const confirmRoleEdit = () => {
+    const { groupIndividual, role, recipientType } = roleEdit;
+    if (role && role !== groupIndividual.role) handleRoleOnChange(groupIndividual, role);
+    if (recipientType && recipientType !== groupIndividual.recipientType) {
+      handleRecipientTypeOnChange({ ...groupIndividual, role: role || groupIndividual.role }, recipientType);
+    }
+    setRoleEdit(null);
+  };
+
   const itemFormatters = () => {
     const formatters = [
       (groupIndividual) => groupIndividual.individual.firstName,
@@ -230,32 +250,34 @@ function GroupIndividualSearcher({
       ),
       (groupIndividual) => {
         const pendingRel = groupIndividual?.individual?.jsonExt?.parentesco_por_validar;
-        const roleEl = rights.includes(RIGHT_GROUP_INDIVIDUAL_UPDATE) && !isRowDeleted(groupIndividual) ? (
-          <GroupIndividualRolePicker
-            withLabel={false}
-            value={groupIndividual.role}
-            onChange={(role) => handleRoleOnChange(groupIndividual, role)}
-          />
-        ) : (
-          groupIndividual.role
+        const roleEl = (
+          <span style={groupIndividual.role === 'HEAD' ? { fontWeight: 600 } : undefined}>
+            {roleLabel(groupIndividual.role)}
+          </span>
         );
         if (!pendingRel) return roleEl;
         return (
           <div>
             {roleEl}
-            <div style={{ fontSize: '0.75rem', color: '#b45309', marginTop: 2 }}>
-              {`Parentesco do CSU, em relação a ${pendingRel.em_relacao_a || 'chefe anterior'} - por validar`}
-            </div>
+            <Tooltip title={`Parentesco declarado no CSU em relação a ${pendingRel.em_relacao_a || 'chefe anterior'}: ${pendingRel.parentesco_csu || ''}`}>
+              <div style={{
+                display: 'inline-block', fontSize: '0.75rem', color: '#92400E', backgroundColor: '#FEF3C7', borderRadius: 10, padding: '1px 8px', marginTop: 4,
+              }}
+              >
+                Parentesco por validar
+              </div>
+            </Tooltip>
           </div>
         );
       },
+      (groupIndividual) => recipientTypeLabel(groupIndividual.recipientType),
       (groupIndividual) => (rights.includes(RIGHT_GROUP_INDIVIDUAL_UPDATE) && !isRowDeleted(groupIndividual) ? (
-        <GroupIndividualRecipientTypePicker
-          withLabel={false}
-          value={groupIndividual.recipientType}
-          onChange={(recipientType) => handleRecipientTypeOnChange(groupIndividual, recipientType)}
-        />
-      ) : groupIndividual.recipientType),
+        <Tooltip title={formatMessage(intl, 'individual', 'groupIndividual.editRole.tooltip')}>
+          <IconButton onClick={() => setRoleEdit({ groupIndividual, role: groupIndividual.role, recipientType: groupIndividual.recipientType })}>
+            <AssignmentIndIcon />
+          </IconButton>
+        </Tooltip>
+      ) : null),
       (groupIndividual) => (rights.includes(RIGHT_GROUP_INDIVIDUAL_UPDATE) ? (
         (
           <Tooltip title={formatMessage(intl, 'individual', 'changeGroupButtonTooltip')}>
@@ -357,6 +379,56 @@ function GroupIndividualSearcher({
 
   return (
     <div>
+      {!!roleEdit && (
+        <Dialog open onClose={() => setRoleEdit(null)} maxWidth="xs" fullWidth>
+          <DialogTitle>
+            {formatMessageWithValues(intl, 'individual', 'groupIndividual.editRole.title', {
+              name: `${roleEdit.groupIndividual?.individual?.firstName || ''} ${roleEdit.groupIndividual?.individual?.lastName || ''}`.trim(),
+            })}
+          </DialogTitle>
+          <DialogContent>
+            <Grid container direction="column" spacing={2}>
+              <Grid item>
+                <GroupIndividualRolePicker
+                  withLabel
+                  value={roleEdit.role}
+                  onChange={(role) => setRoleEdit({ ...roleEdit, role })}
+                />
+              </Grid>
+              <Grid item>
+                <GroupIndividualRecipientTypePicker
+                  withLabel
+                  value={roleEdit.recipientType}
+                  onChange={(recipientType) => setRoleEdit({ ...roleEdit, recipientType })}
+                />
+              </Grid>
+              {(roleEdit.role === 'HEAD' || roleEdit.groupIndividual.role === 'HEAD')
+                && roleEdit.role !== roleEdit.groupIndividual.role && (
+                <Grid item>
+                  <Typography variant="body2" style={{ color: '#B45309' }}>
+                    {formatMessage(intl, 'individual', 'groupIndividual.editRole.headWarning')}
+                  </Typography>
+                </Grid>
+              )}
+            </Grid>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setRoleEdit(null)} style={{ textTransform: 'none' }}>
+              {formatMessage(intl, 'individual', 'groupIndividual.editRole.cancel')}
+            </Button>
+            <Button
+              onClick={confirmRoleEdit}
+              color="primary"
+              variant="contained"
+              style={{ textTransform: 'none' }}
+              disabled={roleEdit.role === roleEdit.groupIndividual.role
+                && roleEdit.recipientType === roleEdit.groupIndividual.recipientType}
+            >
+              {formatMessage(intl, 'individual', 'groupIndividual.editRole.confirm')}
+            </Button>
+          </DialogActions>
+        </Dialog>
+      )}
       <GroupChangeDialog
         confirmState={isChangeGroupModalOpen}
         onClose={() => setIsChangeGroupModalOpen(false)}

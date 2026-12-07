@@ -15,12 +15,21 @@ const styles = (theme) => ({
   tabs: {
     display: 'flex',
     alignItems: 'center',
+    borderBottom: '1px solid #E5E7EB',
+    '& .MuiTab-root': { textTransform: 'none', minWidth: 120, fontSize: '0.9rem' },
   },
+  // active tab: primary-coloured underline + bold text (the old white underline is invisible on white headers)
   selectedTab: {
-    borderBottom: '4px solid white',
+    borderBottom: `3px solid ${theme.palette.primary.main}`,
+    color: theme.palette.primary.main,
+    fontWeight: 600,
+    opacity: 1,
   },
   unselectedTab: {
-    borderBottom: '4px solid transparent',
+    borderBottom: '3px solid transparent',
+    color: theme.palette.text.secondary,
+    fontWeight: 500,
+    '&:hover': { color: theme.palette.text.primary, backgroundColor: 'rgba(0, 0, 0, 0.03)' },
   },
   button: {
     marginLeft: 'auto',
