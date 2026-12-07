@@ -86,22 +86,43 @@ const IndividualPhotoPicker = (props) => {
     setOpenModal(false);
   };
 
+  const inputId = `file-input-${photo_type || "default"}`;
+  const titleText = label || (photo_type && String(photo_type).toLowerCase().includes("id") ? "Documento de identificação" : "Foto");
+
   return (
-    <div className={classes.container}>
-      <Avatar src={getUrl(photo)} className={classes.bigAvatar} variant='square' onClick={handleOpenModal} />
+    <div
+      className={classes.container}
+      style={{
+        border: "1px solid #E5E7EB",
+        borderRadius: 8,
+        padding: 12,
+        backgroundColor: "#FFFFFF",
+        display: "inline-flex",
+        flexDirection: "column",
+        alignItems: "center",
+        gap: 8,
+        maxWidth: 220,
+      }}
+    >
+      <div style={{ fontSize: "0.85rem", fontWeight: 600, color: "#111827", alignSelf: "flex-start" }}>
+        {titleText}
+      </div>
+      <Avatar
+        src={getUrl(photo)}
+        variant='square'
+        onClick={handleOpenModal}
+        style={{ width: 160, height: 120, borderRadius: 6, cursor: "pointer" }}
+      />
       <Modal open={openModal} onClose={handleCloseModal}>
         <img src={getUrl(photo)} className={classes.modalImage} alt='Full preview' />
       </Modal>
       <div>
-        <input type='file' className={classes.hiddenInput} onChange={onFileSelect} accept='image/*' id='file-input' />
-        <label htmlFor='file-input'>
-          <Button variant='contained' component='span' className={classes.button}>
+        <input type='file' className={classes.hiddenInput} onChange={onFileSelect} accept='image/*' id={inputId} />
+        <label htmlFor={inputId}>
+          <Button variant='outlined' size='small' component='span' style={{ textTransform: "none" }}>
             <FormattedMessage module="individual" id="individual.selectPhotoLabel" />
           </Button>
         </label>
-        {/* <Button variant='contained' onClick={handleSave} className={classes.button}>
-          Save
-        </Button> */}
       </div>
     </div>
   );
