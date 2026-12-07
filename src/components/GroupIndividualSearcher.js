@@ -244,7 +244,7 @@ function GroupIndividualSearcher({
           <div>
             {roleEl}
             <div style={{ fontSize: '0.75rem', color: '#b45309', marginTop: 2 }}>
-              {`Parentesco do CSU, em relação a ${pendingRel.em_relacao_a || 'chefe anterior'} — por validar`}
+              {`Parentesco do CSU, em relação a ${pendingRel.em_relacao_a || 'chefe anterior'} - por validar`}
             </div>
           </div>
         );
